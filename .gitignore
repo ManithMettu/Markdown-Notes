@@ -25,12 +25,6 @@ venv/
 server/venv/
 server/.venv/
 
-# SQLite database files
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-
 # Node / Vite
 node_modules/
 client/node_modules/

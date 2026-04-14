@@ -1,6 +1,6 @@
 # Markdown Notes App
 
-Production-ready full-stack Markdown Notes application with React (Vite), FastAPI, and SQLite.
+Production-ready full-stack Markdown Notes application with React (Vite), FastAPI, and SQLModel on PostgreSQL.
 
 ## Project Structure
 
@@ -22,6 +22,8 @@ Production-ready full-stack Markdown Notes application with React (Vite), FastAP
 │   ├── database.py
 │   ├── schemas.py
 │   ├── crud.py
+│   ├── migrations/
+│   ├── alembic.ini
 │   └── requirements.txt
 └── README.md
 ```
@@ -35,7 +37,7 @@ Production-ready full-stack Markdown Notes application with React (Vite), FastAP
 - Supports headings, bold/italic, ordered and unordered lists, links, inline code, and fenced code blocks
 - Debounced auto-save (500ms) to reduce API load
 - Search notes by title/content from the sidebar
-- SQLite persistence using SQLModel
+- SQLModel persistence on PostgreSQL via `DATABASE_URL`
 
 ## Run Locally
 
@@ -46,12 +48,29 @@ cd server
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-export FRONTEND_ORIGIN=http://localhost:5173
-export JWT_SECRET_KEY=change-this-in-production
+cp .env.example .env
+set -a && source .env && set +a
+alembic upgrade head
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 Backend API: `http://localhost:8000`
+
+#### Migrations
+
+```bash
+cd server
+source .venv/bin/activate
+export DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DB_NAME
+alembic upgrade head
+```
+
+Create a new migration after model changes:
+
+```bash
+alembic revision --autogenerate -m "describe change"
+alembic upgrade head
+```
 
 ### 2) Frontend (Vite + React)
 
@@ -96,7 +115,34 @@ Frontend app: `http://localhost:5173`
 4. Set env vars:
    - `FRONTEND_ORIGIN=https://<your-vercel-domain>`
    - `JWT_SECRET_KEY=<strong-random-secret>`
-   - Optional: `DATABASE_URL=sqlite:///./notes.db`
+   - `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DB_NAME`
+5. Run migration on deploy:
+   ```bash
+   alembic upgrade head
+   ```
+
+### Backend (Vercel using `server/`)
+
+`server/` is now configured for Vercel with:
+- `server/vercel.json`
+- `server/api/index.py`
+
+Deploy steps:
+
+1. Import repo in Vercel.
+2. Set **Root Directory** to `server`.
+3. Keep framework preset as **Other**.
+4. Add env vars:
+   - `FRONTEND_ORIGIN=https://<your-frontend-domain>`
+   - `JWT_SECRET_KEY=<strong-random-secret>`
+   - `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DB_NAME`
+5. Deploy.
+6. Run migration:
+   ```bash
+   alembic upgrade head
+   ```
+
+Use a managed PostgreSQL database and set `DATABASE_URL` in Vercel before deploying.
 
 ### Frontend (Vercel)
 

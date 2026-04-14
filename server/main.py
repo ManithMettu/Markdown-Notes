@@ -4,7 +4,6 @@ import base64
 import hashlib
 import hmac
 import os
-from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
@@ -15,18 +14,12 @@ from jose import JWTError, jwt
 from sqlmodel import Session
 
 import crud
-from database import create_db_and_tables, get_session
+from database import get_session
 from models import User
 from schemas import AuthToken, NoteCreate, NoteRead, NoteUpdate, UserLogin, UserRead, UserRegister
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    create_db_and_tables()
-    yield
-
-
-app = FastAPI(title="Markdown Notes API", lifespan=lifespan)
+app = FastAPI(title="Markdown Notes API")
 
 frontend_origin = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
 app.add_middleware(
