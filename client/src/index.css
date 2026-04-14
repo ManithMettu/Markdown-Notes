@@ -1,0 +1,9 @@
+:root {
+  color-scheme: light;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
